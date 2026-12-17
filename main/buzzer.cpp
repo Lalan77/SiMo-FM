@@ -1,13 +1,11 @@
 // buzzer.cpp - Patrones sonoros no bloqueantes (tarea propia).
 // buzzer_passive=false: buzzer activo, GPIO a nivel. true: buzzer pasivo, tono PWM (LEDC).
 #include "buzzer.h"
-#include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
 #include "driver/ledc.h"
 #include "esp_check.h"
-#include "esp_log.h"
 #include "app_config.h"
 
 static const char *TAG = "BUZZER";
