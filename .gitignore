@@ -1,5 +1,57 @@
+# ==========================================
+# ESP-IDF - Archivos de compilación
+# ==========================================
 build/
+build_*/
 sdkconfig
 sdkconfig.old
 managed_components/
+compile_commands.json
+
+# ==========================================
+# Configuración local de los IDE
+# ==========================================
+.clangd
+.settings/
+.metadata/
+.cache/
+.vscode/
+.idea/
+
+# ==========================================
+# Archivos binarios generados
+# ==========================================
+*.o
+*.obj
+*.elf
+*.map
+
+# ==========================================
+# Archivos temporales
+# ==========================================
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# ==========================================
+# Archivos propios de Windows
+# ==========================================
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ==========================================
+# Archivos propios de Linux y macOS
+# ==========================================
+.directory
+.DS_Store
+
+# ==========================================
+# Configuración privada y credenciales
+# ==========================================
 data/config.json
+.env
+.env.*
+!.env.example
