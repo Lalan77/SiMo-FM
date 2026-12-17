@@ -1,0 +1,6 @@
+## Dependencias gestionadas (IDF Component Manager). En ESP-IDF >= 6.0
+## mqtt y json ya no forman parte del nucleo.
+dependencies:
+  idf: ">=6.0"
+  espressif/mqtt: "*"
+  espressif/cjson: "^1.7.19"
