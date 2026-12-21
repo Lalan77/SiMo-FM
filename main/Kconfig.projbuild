@@ -1,0 +1,24 @@
+menu "Example Configuration"
+
+    config ESP_WIFI_SSID
+        string "WiFi SSID"
+        default ""
+        help
+            Red WiFi. Se usa si config.json no trae wifi_ssid
+            (o siempre, si se marca la opcion de prioridad).
+            Vacio = no se usa.
+
+    config ESP_WIFI_PASSWORD
+        string "WiFi Password"
+        default ""
+        help
+            Contrasena WPA2 (vacia = red abierta).
+
+    config SIMOFM_WIFI_MENUCONFIG_FIRST
+        bool "Priorizar el WiFi de menuconfig sobre config.json"
+        default n
+        help
+            Si se activa, SSID y contrasena de menuconfig sustituyen
+            a los de config.json. Util para pruebas de laboratorio.
+
+endmenu

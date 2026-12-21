@@ -127,6 +127,7 @@ void net_start_sta()
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &w));
     ESP_ERROR_CHECK(esp_wifi_start());
+		esp_wifi_set_max_tx_power(44); // 11 dBm (unidades de 0,25 dBm)
     esp_wifi_set_ps(WIFI_PS_MIN_MODEM);   // modem-sleep entre balizas
     ESP_LOGI(TAG, "Conectando a la red configurada...");
 }
@@ -262,6 +263,7 @@ void net_start_portal()
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &w));
     ESP_ERROR_CHECK(esp_wifi_start());
+		esp_wifi_set_max_tx_power(44); // 11 dBm (unidades de 0,25 dBm)
 
     httpd_config_t hc = HTTPD_DEFAULT_CONFIG();
     hc.stack_size = 6144;
