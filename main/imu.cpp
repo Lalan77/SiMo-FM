@@ -33,7 +33,7 @@ static const char *TAG = "IMU";
 static i2c_master_bus_handle_t s_bus;
 static i2c_master_dev_handle_t s_dev;
 static bool s_present;
-static float s_bias[3];                 // ajuste fino de sesion (se suma al offset del fichero)
+static float s_bias[3];                 // ajuste fino de sesion (se suma al 	offset del fichero)
 static volatile bool s_cal_active;
 static double s_cal_g[3], s_cal_t, s_cal_t2;
 static int s_cal_n;
@@ -98,6 +98,9 @@ static void imu_task(void *)
     enum { R_DOWN, R_UP } rs = R_DOWN;
     TickType_t wake = xTaskGetTickCount();
 
+	uint8_t prev[14] = {0};
+	int same_cnt = 0;
+	
     while (true) {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(PERIOD_MS));
         const int64_t t = now_us();
@@ -122,6 +125,21 @@ static void imu_task(void *)
             continue;
         }
         err_streak = 0;
+		// Datos congelados: la MPU6050 se ha reiniciado (sleep) o no actualiza. Con ruido real
+		// es imposible leer 14 bytes identicos 50 veces seguidas (0,5 s).
+		if (memcmp(b, prev, sizeof(b)) == 0) {
+		    if (++same_cnt >= 50) {
+		        ESP_LOGE(TAG, "Datos congelados; reinicializando MPU6050");
+		        same_cnt = 0;
+		        s_present = false;          // el bloque !s_present llama a mpu_init()
+		        f.imu_ok = false;
+		        publish(f);
+		        continue;
+		    }
+		} else {
+		    same_cnt = 0;
+		    memcpy(prev, b, sizeof(b));
+		}
 
         float a[3], g[3];
         for (int i = 0; i < 3; i++) {
@@ -135,6 +153,11 @@ static void imu_task(void *)
         if (g_cfg.imu_axis == 'x') { acc_angle = atan2f(a[1], a[2]) * RAD2DEG;  rate = g[0]; }
         else                       { acc_angle = atan2f(-a[0], a[2]) * RAD2DEG; rate = g[1]; }
         acc_angle *= g_cfg.imu_sign;
+		// Desenrollado: mantiene acc_angle continuo respecto a la inclinacion filtrada
+		if (tilt_init) {
+		    while (acc_angle - f.tilt_deg > 180.0f)  acc_angle -= 360.0f;
+		    while (acc_angle - f.tilt_deg < -180.0f) acc_angle += 360.0f;
+		}
         rate *= g_cfg.imu_sign;
         float dt = last_t ? (t - last_t) / 1e6f : PERIOD_MS / 1000.0f;
         if (dt < 0.002f || dt > 0.1f) dt = PERIOD_MS / 1000.0f;

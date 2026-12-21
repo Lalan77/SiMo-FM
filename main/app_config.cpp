@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "sdkconfig.h"
 #include "cJSON.h"
 #include "esp_log.h"
 #include "esp_spiffs.h"
@@ -168,6 +169,21 @@ static char *read_file(const char *path)
     return b;
 }
 
+static void apply_menuconfig_wifi(AppConfig &c)
+{
+    if (CONFIG_ESP_WIFI_SSID[0] == '\0') return;
+#if defined(CONFIG_SIMOFM_WIFI_MENUCONFIG_FIRST)
+    const bool force = true;
+#else
+    const bool force = false;
+#endif
+    if (force || !cfg_is_set(c.wifi_ssid)) {
+        strlcpy(c.wifi_ssid, CONFIG_ESP_WIFI_SSID, sizeof(c.wifi_ssid));
+        strlcpy(c.wifi_pass, CONFIG_ESP_WIFI_PASSWORD, sizeof(c.wifi_pass));
+        ESP_LOGI(TAG, "WiFi tomado de menuconfig (SSID '%s')", c.wifi_ssid);
+    }
+}
+
 esp_err_t config_mount()
 {
     esp_vfs_spiffs_conf_t conf = {};
@@ -204,6 +220,7 @@ esp_err_t config_load()
         ESP_LOGE(TAG, "config.json rechazado: %s", err);
         return ESP_ERR_INVALID_ARG;
     }
+	apply_menuconfig_wifi(tmp);
     g_cfg = tmp;
     ESP_LOGI(TAG, "Configuracion cargada: %s | EMG %s | publicacion %d s", g_cfg.device_name,
              g_cfg.simulate_emg ? "SIMULADO" : "real", g_cfg.publish_period_s);

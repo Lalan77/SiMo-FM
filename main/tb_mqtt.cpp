@@ -26,6 +26,7 @@ static const char *T_RPC_REQ = "v1/devices/me/rpc/request/";
 static esp_mqtt_client_handle_t s_cli;
 static char s_uri[96];
 static volatile int s_sum_msg_id = -1;
+static volatile bool s_auto_pub = true;
 
 static float r2(float x) { return roundf(x * 100.0f) / 100.0f; }
 static bool mqtt_up() { return (xEventGroupGetBits(g_evt) & EVT_MQTT_UP) != 0; }
@@ -111,6 +112,18 @@ void tb_event(const char *event, const char *detail)
         esp_mqtt_client_enqueue(s_cli, T_TELEMETRY, p, 0, 1, 0, true);   // no bloquea a quien llama
         cJSON_free(p);
     }
+}
+
+void tb_set_auto_publish(bool on) { s_auto_pub = on; }
+
+bool tb_publish_values(cJSON *values)
+{
+    if (!s_cli || !mqtt_up()) { cJSON_Delete(values); return false; }
+    char *p = to_payload(values);   // anade "ts" si hay hora SNTP y libera values
+    if (!p) return false;
+    const int id = esp_mqtt_client_enqueue(s_cli, T_TELEMETRY, p, 0, 0, 0, true);   // QoS 0, no bloquea
+    cJSON_free(p);
+    return id >= 0;
 }
 
 void tb_publish_summary(const char *json)
@@ -225,6 +238,7 @@ static void tb_task(void *)
     while (true) {
         vTaskDelay(pdMS_TO_TICKS(500));
         if (!mqtt_up()) continue;
+		if (!s_auto_pub) continue;
         const Snapshot s = snap_copy();
         int period = g_cfg.publish_period_s;
         if (!s.session_active) period = (period * 6 > 30) ? period * 6 : 30;

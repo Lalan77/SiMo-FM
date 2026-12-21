@@ -86,6 +86,8 @@ static void on_event(void *, esp_event_base_t base, int32_t id, void *data)
         if (s_stopping) return;
         const int delay_s = 1 << (s_retry < 6 ? s_retry : 6);   // 1, 2, 4 ... 64 s
         s_retry++;
+		auto *d = (wifi_event_sta_disconnected_t *) data;
+		ESP_LOGW(TAG, "motivo %d", d->reason);
         ESP_LOGW(TAG, "WiFi desconectada; reintento %d en %d s", s_retry, delay_s);
         esp_timer_stop(s_retry_timer);
         esp_timer_start_once(s_retry_timer, (uint64_t)delay_s * 1000000ULL);
